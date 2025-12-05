@@ -1,0 +1,14 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.glass {
+  @apply bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 dark:border-slate-700 shadow-lg;
+}
+
