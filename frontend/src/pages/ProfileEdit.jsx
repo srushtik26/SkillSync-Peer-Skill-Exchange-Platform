@@ -42,21 +42,40 @@ const ProfileEdit = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    const data = new FormData();
-    Object.entries(form).forEach(([key, value]) => {
-      if (Array.isArray(value)) {
-        value.forEach((v) => data.append(key, v));
-      } else {
-        data.append(key, value);
-      }
-    });
-    if (file) data.append("profilePicture", file);
+    setMessage("");
+    
     try {
-      await api.put("/users/me", data, { headers: { "Content-Type": "multipart/form-data" } });
+      const data = new FormData();
+      
+      // Add form fields
+      Object.entries(form).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          value.forEach((v) => data.append(key, v));
+        } else if (value !== undefined && value !== null && value !== "") {
+          data.append(key, value);
+        }
+      });
+      
+      // Add profile picture if selected
+      if (file) {
+        data.append("profilePicture", file);
+      }
+      
+      const response = await api.put("/users/me", data, { 
+        headers: { 
+          "Content-Type": "multipart/form-data" 
+        } 
+      });
+      
       await refreshProfile();
-      setMessage("Profile updated");
+      setFile(null); // Clear file after successful upload
+      setMessage("✅ Profile updated successfully!");
+      
+      // Clear success message after 3 seconds
+      setTimeout(() => setMessage(""), 3000);
     } catch (err) {
-      setMessage(err.message || "Failed to update");
+      console.error("Profile update error:", err);
+      setMessage(err.response?.data?.message || err.message || "❌ Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -68,17 +87,57 @@ const ProfileEdit = () => {
         <div className="flex items-center gap-3">
           <div className="w-16 h-16 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
             {user?.profilePicture ? (
-              <img src={user.profilePicture} alt="profile" className="w-full h-full object-cover" />
-            ) : (
+              <img 
+                src={user.profilePicture.startsWith('http') ? user.profilePicture : `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${user.profilePicture}`} 
+                alt="profile" 
+                className="w-full h-full object-cover" 
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.nextSibling.style.display = 'flex';
+                }}
+              />
+            ) : null}
+            {(!user?.profilePicture || file) && (
               <div className="w-full h-full flex items-center justify-center text-xl font-bold">
-                {user?.name?.[0]}
+                {file ? (
+                  <img 
+                    src={URL.createObjectURL(file)} 
+                    alt="preview" 
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  user?.name?.[0]?.toUpperCase()
+                )}
               </div>
             )}
           </div>
-          <label className="text-sm font-medium cursor-pointer">
-            Upload photo
-            <input type="file" className="hidden" onChange={(e) => setFile(e.target.files[0])} />
+          <label className="text-sm font-medium cursor-pointer px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            {file ? "Change photo" : "Upload photo"}
+            <input 
+              type="file" 
+              accept="image/*"
+              className="hidden" 
+              onChange={(e) => {
+                const selectedFile = e.target.files[0];
+                if (selectedFile) {
+                  if (selectedFile.size > 5 * 1024 * 1024) {
+                    alert("File size must be less than 5MB");
+                    return;
+                  }
+                  setFile(selectedFile);
+                }
+              }} 
+            />
           </label>
+          {file && (
+            <button
+              type="button"
+              onClick={() => setFile(null)}
+              className="text-xs text-red-500 hover:text-red-700"
+            >
+              Remove
+            </button>
+          )}
         </div>
         <div className="grid md:grid-cols-2 gap-4">
           <label className="flex flex-col gap-1 text-sm">
@@ -163,7 +222,11 @@ const ProfileEdit = () => {
         >
           {saving ? "Saving..." : "Save profile"}
         </button>
-        {message && <p className="text-sm text-emerald-600">{message}</p>}
+        {message && (
+          <p className={`text-sm ${message.startsWith("✅") ? "text-emerald-600" : "text-red-600"}`}>
+            {message}
+          </p>
+        )}
       </form>
     </DashboardLayout>
   );

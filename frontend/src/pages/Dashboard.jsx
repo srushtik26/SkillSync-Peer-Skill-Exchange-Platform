@@ -23,8 +23,20 @@ const Dashboard = () => {
     <DashboardLayout>
       <div className="glass rounded-xl p-5">
         <div className="flex items-center gap-3">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-indigo-700 text-white flex items-center justify-center text-xl font-bold">
-            {user?.name?.[0]}
+          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-indigo-700 text-white flex items-center justify-center text-xl font-bold overflow-hidden">
+            {user?.profilePicture ? (
+              <img 
+                src={user.profilePicture.startsWith('http') ? user.profilePicture : `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${user.profilePicture}`} 
+                alt={user?.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.parentElement.innerHTML = user?.name?.[0]?.toUpperCase();
+                }}
+              />
+            ) : (
+              user?.name?.[0]?.toUpperCase()
+            )}
           </div>
           <div>
             <p className="text-sm text-slate-500">Welcome back</p>

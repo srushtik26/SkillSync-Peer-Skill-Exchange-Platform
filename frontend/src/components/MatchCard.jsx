@@ -10,9 +10,18 @@ const MatchCard = ({ match, onChat }) => {
       <div className="flex items-center gap-3">
         <div className="relative">
           <img
-            src={match.partner?.profilePicture || "/default-avatar.png"}
+            src={
+              match.partner?.profilePicture 
+                ? (match.partner.profilePicture.startsWith('http') 
+                    ? match.partner.profilePicture 
+                    : `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${match.partner.profilePicture}`)
+                : `https://ui-avatars.com/api/?name=${encodeURIComponent(match.partner?.name || 'User')}&background=6366f1&color=fff`
+            }
             alt={match.partner?.name}
-            className="w-12 h-12 rounded-full"
+            className="w-12 h-12 rounded-full object-cover"
+            onError={(e) => {
+              e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(match.partner?.name || 'User')}&background=6366f1&color=fff`;
+            }}
           />
           {isOnline && (
             <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>

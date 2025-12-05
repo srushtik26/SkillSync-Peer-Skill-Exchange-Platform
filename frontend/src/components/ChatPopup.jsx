@@ -33,17 +33,41 @@ const ChatPopup = ({ open, onClose, partner, matchId }) => {
     if (socket && isConnected) {
       socket.emit("join-match", { matchId });
 
-      // Listen for new messages
+      // Listen for new messages from socket
       socket.on("message", ({ matchId: msgMatchId, senderId, message, timestamp }) => {
-        if (msgMatchId === matchId) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              sender: senderId,
-              message,
-              createdAt: timestamp,
-            },
-          ]);
+        if (msgMatchId === matchId && senderId !== user._id) {
+          setMessages((prev) => {
+            // Check if message already exists
+            const exists = prev.some(m => 
+              m.sender === senderId && 
+              m.message === message && 
+              Math.abs(new Date(m.createdAt) - new Date(timestamp)) < 1000
+            );
+            if (exists) return prev;
+            
+            return [
+              ...prev,
+              {
+                _id: `socket-${Date.now()}`,
+                sender: senderId,
+                message,
+                createdAt: timestamp,
+              },
+            ];
+          });
+        }
+      });
+
+      // Listen for new-message event (from API)
+      socket.on("new-message", ({ matchId: msgMatchId, senderId, message: messageObj }) => {
+        if (msgMatchId === matchId && senderId !== user._id) {
+          setMessages((prev) => {
+            // Check if message already exists
+            const exists = prev.some(m => m._id === messageObj._id);
+            if (exists) return prev;
+            
+            return [...prev, messageObj];
+          });
         }
       });
 
@@ -63,6 +87,7 @@ const ChatPopup = ({ open, onClose, partner, matchId }) => {
       if (socket) {
         socket.emit("leave-match", { matchId });
         socket.off("message");
+        socket.off("new-message");
         socket.off("user-typing");
         socket.off("user-stop-typing");
       }
@@ -76,34 +101,65 @@ const ChatPopup = ({ open, onClose, partner, matchId }) => {
   }, [messages]);
 
   const sendMessage = async () => {
-    if (!input.trim() || !socket || !isConnected) return;
+    if (!input.trim()) return;
+    if (!matchId || !partner?._id) {
+      alert("Missing chat information. Please try again.");
+      return;
+    }
 
     const messageText = input.trim();
+    const tempId = `temp-${Date.now()}`;
+    
+    // Optimistically add message to UI immediately
+    const tempMessage = {
+      _id: tempId,
+      sender: user._id,
+      message: messageText,
+      createdAt: new Date(),
+      temp: true,
+    };
+    setMessages((prev) => [...prev, tempMessage]);
     setInput("");
 
     try {
-      // Send via API (stores in DB)
-      await api.post("/chat", {
+      // Send via API (stores in DB) - this always works even without socket
+      const { data } = await api.post("/chat", {
         matchId,
         receiverId: partner._id,
         message: messageText,
       });
 
-      // Also emit via socket for real-time
-      socket.emit("send-message", {
-        matchId,
-        receiverId: partner._id,
-        message: messageText,
-      });
+      // Replace temp message with real one from API
+      setMessages((prev) => 
+        prev.map((m) => m._id === tempId ? data : m)
+      );
+
+      // Also emit via socket for real-time (if connected) - optional
+      if (socket && isConnected) {
+        try {
+          socket.emit("send-message", {
+            matchId,
+            receiverId: partner._id,
+            message: messageText,
+          });
+        } catch (socketError) {
+          console.warn("Socket emit failed, but message saved:", socketError);
+        }
+      }
 
       // Stop typing indicator
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
       }
-      socket.emit("stop-typing", { matchId, receiverId: partner._id });
+      if (socket && isConnected) {
+        socket.emit("stop-typing", { matchId, receiverId: partner._id });
+      }
     } catch (error) {
       console.error("Error sending message:", error);
-      alert("Failed to send message");
+      // Remove temp message on error
+      setMessages((prev) => prev.filter((m) => m._id !== tempId));
+      const errorMsg = error.response?.data?.message || error.message || "Failed to send message";
+      alert(errorMsg);
     }
   };
 
@@ -133,9 +189,18 @@ const ChatPopup = ({ open, onClose, partner, matchId }) => {
             <div className="flex items-center gap-3">
               <div className="relative">
                 <img
-                  src={partner?.profilePicture || "/default-avatar.png"}
+                  src={
+                    partner?.profilePicture 
+                      ? (partner.profilePicture.startsWith('http') 
+                          ? partner.profilePicture 
+                          : `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'}${partner.profilePicture}`)
+                      : `https://ui-avatars.com/api/?name=${encodeURIComponent(partner?.name || 'User')}&background=6366f1&color=fff`
+                  }
                   alt={partner?.name}
-                  className="w-10 h-10 rounded-full"
+                  className="w-10 h-10 rounded-full object-cover"
+                  onError={(e) => {
+                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(partner?.name || 'User')}&background=6366f1&color=fff`;
+                  }}
                 />
                 {isConnected && (
                   <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
@@ -171,29 +236,36 @@ const ChatPopup = ({ open, onClose, partner, matchId }) => {
             ref={scrollRef}
             className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-lg overflow-y-auto p-3 space-y-2 mb-3"
           >
-            {messages.map((m, idx) => {
-              const isMe = m.sender === user._id || m.sender?._id === user._id;
-              return (
-                <div
-                  key={idx}
-                  className={`px-3 py-2 rounded-lg w-fit max-w-[80%] ${
-                    isMe
-                      ? "ml-auto bg-brand-600 text-white"
-                      : "bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
-                  }`}
-                >
-                  <p className="text-sm">{m.message || m.text}</p>
-                  {m.createdAt && (
-                    <p className={`text-xs mt-1 ${isMe ? "text-brand-100" : "text-slate-500"}`}>
-                      {new Date(m.createdAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+            {messages.length === 0 ? (
+              <div className="text-center text-slate-500 text-sm py-8">
+                No messages yet. Start the conversation!
+              </div>
+            ) : (
+              messages.map((m) => {
+                const senderId = m.sender?._id || m.sender;
+                const isMe = senderId === user._id || senderId?.toString() === user._id?.toString();
+                return (
+                  <div
+                    key={m._id || `msg-${m.createdAt}`}
+                    className={`px-3 py-2 rounded-lg w-fit max-w-[80%] ${
+                      isMe
+                        ? "ml-auto bg-brand-600 text-white"
+                        : "bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
+                    }`}
+                  >
+                    <p className="text-sm">{m.message || m.text}</p>
+                    {m.createdAt && (
+                      <p className={`text-xs mt-1 ${isMe ? "text-brand-100" : "text-slate-500"}`}>
+                        {new Date(m.createdAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
 
           <div className="flex gap-2">
@@ -211,12 +283,12 @@ const ChatPopup = ({ open, onClose, partner, matchId }) => {
               }}
               placeholder="Type a message..."
               className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
-              disabled={!isConnected}
             />
             <button
               onClick={sendMessage}
-              disabled={!isConnected || !input.trim()}
+              disabled={!input.trim()}
               className="px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-60"
+              title={!isConnected ? "Real-time chat unavailable, but messages will still be saved" : ""}
             >
               Send
             </button>
