@@ -58,7 +58,12 @@ const Matching = () => {
         ))}
       </div>
 
-      <ChatPopup open={!!chatPartner} partner={chatPartner} onClose={() => setChatPartner(null)} />
+      <ChatPopup 
+        open={!!chatPartner} 
+        partner={chatPartner?.partner} 
+        matchId={chatPartner?.matchId}
+        onClose={() => setChatPartner(null)} 
+      />
     </DashboardLayout>
   );
 };

@@ -1,6 +1,7 @@
 import { validationResult } from "express-validator";
 import Match from "../models/Match.js";
 import User from "../models/User.js";
+import { createNotification } from "./notificationController.js";
 
 export const createMatch = async (req, res) => {
   const errors = validationResult(req);
@@ -39,6 +40,16 @@ export const createMatch = async (req, res) => {
 
     await User.findByIdAndUpdate(req.user._id, { $addToSet: { matches: match._id } });
     await User.findByIdAndUpdate(partner._id, { $addToSet: { matches: match._id } });
+
+    // Create notifications for both users
+    await createNotification(
+      partner._id,
+      "match",
+      "New Match Found!",
+      `You've been matched with ${req.user.name} for skill exchange!`,
+      req.user._id,
+      match._id
+    );
 
     const populated = await match.populate(["partner", "skillOffered", "skillWanted"]);
     res.status(201).json(populated);

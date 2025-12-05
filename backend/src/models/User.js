@@ -12,6 +12,15 @@ const userSchema = new mongoose.Schema(
     skillsOffered: [{ type: mongoose.Schema.Types.ObjectId, ref: "Skill" }],
     skillsWant: [{ type: mongoose.Schema.Types.ObjectId, ref: "Skill" }],
     matches: [{ type: mongoose.Schema.Types.ObjectId, ref: "Match" }],
+    status: { 
+      type: String, 
+      enum: ["available", "busy", "offline"], 
+      default: "offline" 
+    },
+    lastSeen: { type: Date, default: Date.now },
+    verifiedSkills: [{ type: mongoose.Schema.Types.ObjectId, ref: "Skill" }],
+    averageRating: { type: Number, default: 0 },
+    totalRatings: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

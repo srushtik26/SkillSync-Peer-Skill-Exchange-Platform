@@ -1,147 +1,267 @@
-project:
-  name: "SkillSync – Peer Skill Exchange Platform"
-  description: "Full-stack MERN app where people swap skills they can teach for skills they want to learn."
-  banner_badge: "https://img.shields.io/badge/SkillSync-Peer_Skill_Exchange-blue?style=for-the-badge"
-  
-tech_stack:
-  frontend:
-    - name: React
-      logo: "https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=white"
-    - name: Vite
-      logo: "https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white"
-    - name: TailwindCSS
-      logo: "https://img.shields.io/badge/TailwindCSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white"
-    - name: Axios
-      logo: "https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white"
-    - name: React Router
-      logo: "https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white"
-  
-  backend:
-    - name: Node.js
-      logo: "https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white"
-    - name: Express
-      logo: "https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white"
-    - name: MongoDB
-      logo: "https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white"
-    - name: JWT
-      logo: "https://img.shields.io/badge/JWT-000000?style=for-the-badge"
-    - name: bcrypt
-      logo: "https://img.shields.io/badge/bcrypt-FF7F50?style=for-the-badge"
+# SkillSync – Peer Skill Exchange Platform
 
-  deployment:
-    - name: Vercel
-      logo: "https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white"
-    - name: Render
-      logo: "https://img.shields.io/badge/Render-4E4E4E?style=for-the-badge"
+A full-stack MERN application where people swap skills they can teach for skills they want to learn, featuring real-time video calls, chat, and advanced matching.
 
-features:
-  authentication:
-    - register_login: true
-    - password_hashing: true
-    - JWT: true
-    - protected_routes: true
-    - current_user_endpoint: true
+## 🚀 Features
 
-  user_profile:
-    - bio: true
-    - city: true
-    - availability: true
-    - profile_photo_upload: true
-    - skills_offered: true
-    - skills_wanted: true
-    - edit_profile: true
+### Core Features
+- ✅ **Authentication** - JWT-based auth with password hashing
+- ✅ **User Profiles** - Bio, city, availability, profile picture upload
+- ✅ **Skills Management** - Add/remove skills you can teach and want to learn
+- ✅ **Smart Matching** - Auto-match compatible skill exchange partners
+- ✅ **Real-time Chat** - Socket.IO powered instant messaging
+- ✅ **Video Calls** - WebRTC peer-to-peer video calling with signaling server
+- ✅ **Notifications** - Real-time notifications for matches, messages, and calls
+- ✅ **User Presence** - Online/offline status indicators
+- ✅ **Ratings & Reviews** - Rate your skill exchange experiences
+- ✅ **Search & Filter** - Find users by skill, city, availability, and status
+- ✅ **Dark Mode** - Beautiful light/dark theme toggle
 
-  skills_module:
-    - CRUD_operations: true
-    - default_seed_skills: true
+## 🛠️ Tech Stack
 
-  matching_system:
-    - auto_match_logic: true
-    - find_match_button: true
-    - loader_animation: true
-    - match_cards_display: true
-    - matches_stored_for_both_users: true
+### Frontend
+- React 18 + Vite
+- TailwindCSS
+- React Router
+- Socket.IO Client
+- Axios
+- Context API
 
-  frontend_ux:
-    - landing_hero: true
-    - auth_pages: true
-    - dashboard: true
-    - profile_editor: true
-    - dummy_chat_modal: true
-    - light_dark_toggle: true
-    - reusable_axios_client: true
-    - demo_account_button: true
+### Backend
+- Node.js + Express
+- MongoDB + Mongoose
+- Socket.IO
+- JWT Authentication
+- bcrypt
+- Multer (file uploads)
 
-project_structure:
-  backend:
-    path: backend/src
-    folders:
-      - config
-      - controllers
-      - middleware
-      - models
-      - routes
-      - db:
-          - seed.js
-          - migrations
+### Video Calling
+- WebRTC (peer-to-peer)
+- Socket.IO Signaling Server
+- STUN/TURN servers
 
-  frontend:
-    path: frontend/src
-    folders:
-      - api
-      - components
-      - context
-      - pages
-      - hooks
-      - styles
-      - layouts
+## 📁 Project Structure
 
-quick_start:
-  backend:
-    commands:
-      - cd backend
-      - npm install
-      - cp .env.example .env
-      - npm run dev
-      - npm run seed
-  frontend:
-    commands:
-      - cd frontend
-      - npm install
-      - npm run dev
+```
+skillsynk2/
+├── backend/
+│   ├── src/
+│   │   ├── config/         # Database config
+│   │   ├── controllers/    # Route controllers
+│   │   ├── middleware/     # Auth & error handlers
+│   │   ├── models/         # Mongoose models
+│   │   ├── routes/         # API routes
+│   │   ├── socket/         # Socket.IO handlers
+│   │   ├── db/
+│   │   │   └── seed.js      # Database seeding
+│   │   └── index.js         # Express server
+│   ├── video/
+│   │   └── signalingServer.js  # WebRTC signaling server
+│   └── uploads/            # Profile pictures
+│
+└── frontend/
+    └── src/
+        ├── api/            # Axios client
+        ├── components/     # React components
+        │   ├── video/      # Video call components
+        │   └── ...
+        ├── context/        # React Context (Auth, Socket)
+        ├── hooks/          # Custom hooks (useVideoCall)
+        ├── pages/          # Page components
+        └── styles/         # CSS/Tailwind
+```
 
-environment_variables:
-  backend:
-    PORT: 5000
-    MONGO_URI: "mongodb://localhost:27017/skillsync"
-    JWT_SECRET: "supersecretjwt"
-    CLIENT_ORIGIN: "http://localhost:5173"
-  frontend:
-    VITE_API_URL: "http://localhost:5000/api"
+## 🚦 Quick Start
 
-deployment:
-  backend:
-    platform: Render
-    build_command: "npm install"
-    start_command: "node src/index.js"
-    env_vars:
-      - PORT
-      - JWT_SECRET
-      - MONGO_URI
-      - CLIENT_ORIGIN
+### Prerequisites
+- Node.js 18+
+- MongoDB (local or Atlas)
+- npm or yarn
 
-  frontend:
-    platform: Vercel
-    build_command: "npm run build"
-    env_vars:
-      - VITE_API_URL: "https://your-backend-url.onrender.com/api"
+### Backend Setup
 
-notes:
-  - uploads_stored_locally: true
-  - mobile_responsive: true
-  - interactive_ui: true
-  - demo_account_available: true
-  - future_real_time_chat: true
+1. **Install dependencies**
+   ```bash
+   cd backend
+   npm install
+   ```
 
-license: MIT
-author: "Srushti Kadam"
+2. **Create `.env` file**
+   ```env
+   PORT=5000
+   MONGO_URI=mongodb://localhost:27017/skillsync
+   JWT_SECRET=supersecretjwt
+   CLIENT_ORIGIN=http://localhost:5173
+   UPLOAD_DIR=uploads
+   VIDEO_SIGNALING_PORT=5001
+   ```
+
+3. **Start backend server**
+   ```bash
+   npm run dev
+   ```
+
+4. **Start signaling server** (in a new terminal)
+   ```bash
+   npm run signaling
+   ```
+
+5. **Seed database**
+   ```bash
+   npm run seed
+   ```
+
+### Frontend Setup
+
+1. **Install dependencies**
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+2. **Create `.env` file**
+   ```env
+   VITE_API_URL=http://localhost:5000/api
+   VITE_SIGNALING_SERVER=http://localhost:5001
+   ```
+
+3. **Start dev server**
+   ```bash
+   npm run dev
+   ```
+
+Visit `http://localhost:5173` 🎉
+
+## 🎮 Demo Account
+
+**Email:** `demo@skillsync.dev`  
+**Password:** `skillsync`
+
+The demo account is pre-filled on the login page. Make sure to run `npm run seed` first to create it.
+
+## 📡 API Endpoints
+
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
+- `GET /api/users/me` - Get current user
+- `PUT /api/users/me` - Update profile
+
+### Skills
+- `GET /api/skills` - List all skills
+- `POST /api/skills` - Create skill (admin)
+
+### Matching
+- `POST /api/matches` - Find/create match
+- `GET /api/matches` - List user's matches
+
+### Chat
+- `GET /api/chat/:matchId` - Get chat messages
+- `POST /api/chat` - Send message
+- `PUT /api/chat/:matchId/read` - Mark as read
+
+### Notifications
+- `GET /api/notifications` - Get user notifications
+- `PUT /api/notifications/:id/read` - Mark as read
+- `PUT /api/notifications/read-all` - Mark all as read
+
+### Ratings
+- `POST /api/ratings` - Create rating
+- `GET /api/ratings/user/:userId` - Get user ratings
+
+### Search
+- `GET /api/search/users` - Search users (query: skill, city, availability, status)
+- `GET /api/search/skills` - Search skills
+
+## 🎥 Video Calling
+
+The video call system uses WebRTC for peer-to-peer communication:
+
+1. **Signaling Server** - Runs on port 5001, handles WebRTC signaling
+2. **Frontend Hook** - `useVideoCall` manages WebRTC connection
+3. **Video Modal** - Full-screen video call interface with controls
+
+### Features
+- Mute/unmute microphone
+- Turn camera on/off
+- End call
+- Responsive layout
+
+### How It Works
+1. User clicks "Start Video Call" in chat
+2. Frontend requests camera/microphone permissions
+3. Connects to signaling server
+4. Exchanges WebRTC offer/answer and ICE candidates
+5. Establishes peer-to-peer connection
+6. Video streams are displayed
+
+## 💬 Real-time Chat
+
+- Socket.IO powered instant messaging
+- Typing indicators
+- Online/offline status
+- Message history stored in MongoDB
+- Real-time message delivery
+
+## 🔔 Notifications
+
+Real-time notifications for:
+- New matches
+- New messages
+- Incoming calls
+- New ratings
+
+## 🌐 Deployment
+
+### Backend (Render)
+
+1. Connect GitHub repository
+2. Set build command: `npm install`
+3. Set start command: `node src/index.js`
+4. Add environment variables:
+   - `PORT`
+   - `MONGO_URI`
+   - `JWT_SECRET`
+   - `CLIENT_ORIGIN`
+   - `VIDEO_SIGNALING_PORT`
+
+**Note:** For signaling server, deploy separately or use a service like Heroku/Railway.
+
+### Frontend (Vercel)
+
+1. Connect GitHub repository
+2. Set build command: `npm run build`
+3. Add environment variable:
+   - `VITE_API_URL` (your backend URL)
+   - `VITE_SIGNALING_SERVER` (your signaling server URL)
+
+## 🐛 Troubleshooting
+
+### Video calls not working?
+- Check camera/microphone permissions
+- Ensure signaling server is running
+- Check browser console for WebRTC errors
+- Verify STUN/TURN server configuration
+
+### Socket.IO connection issues?
+- Verify backend is running
+- Check CORS settings
+- Ensure JWT token is valid
+- Check network tab for connection errors
+
+### Database connection errors?
+- Verify MongoDB is running
+- Check `MONGO_URI` in `.env`
+- For Atlas, ensure IP whitelist includes your IP
+
+## 📝 License
+
+MIT
+
+## 👤 Author
+
+Srushti Kadam
+
+---
+
+**Built with ❤️ using MERN stack**

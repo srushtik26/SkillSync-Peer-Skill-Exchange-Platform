@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -30,6 +31,15 @@ const Navbar = () => {
               >
                 Dashboard
               </Link>
+              <Link
+                to="/matching"
+                className={`px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 ${
+                  location.pathname === "/matching" ? "text-brand-600" : ""
+                }`}
+              >
+                Find Matches
+              </Link>
+              <NotificationBell />
               <button
                 onClick={handleLogout}
                 className="px-3 py-2 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900"

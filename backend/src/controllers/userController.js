@@ -19,7 +19,7 @@ export const updateMe = async (req, res) => {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const allowedFields = ["name", "bio", "city", "availability", "skillsOffered", "skillsWant"];
+  const allowedFields = ["name", "bio", "city", "availability", "skillsOffered", "skillsWant", "status"];
   const updates = {};
   allowedFields.forEach((field) => {
     if (req.body[field] !== undefined) updates[field] = req.body[field];
@@ -27,6 +27,11 @@ export const updateMe = async (req, res) => {
 
   if (req.file) {
     updates.profilePicture = `/uploads/${req.file.filename}`;
+  }
+
+  // Update lastSeen when status changes
+  if (updates.status) {
+    updates.lastSeen = new Date();
   }
 
   if (updates.skillsOffered) {
